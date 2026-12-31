@@ -4,7 +4,7 @@
 
 ## 7.1 Response 四象限：为什么响应模型不是 Uplift 模型
 
-传统响应模型估计 $p(x)=P(Y=1\mid X=x, T=1)$ 或含 T 特征的 $P(Y=1\mid X,T)$，回答「谁会买」。Uplift 模型估计：
+传统响应模型估计 $$p(x)=P(Y=1\mid X=x, T=1)$$ 或含 T 特征的 $$P(Y=1\mid X,T)$$，回答「谁会买」。Uplift 模型估计：
 
 $$
 \tau(x)=E[Y(1)-Y(0)\mid X=x]
@@ -44,19 +44,19 @@ $$
 
 ## 7.3 Meta-Learner 逐一详解
 
-令 $\mu_{0}(x)=E[Y(0)\mid X=x]$、$\mu_{1}(x)=E[Y(1)\mid X=x]$、$e(x)=P(T=1\mid X=x)$。
+令 $$\mu_{0}(x)=E[Y(0)\mid X=x]$$、$$\mu_{1}(x)=E[Y(1)\mid X=x]$$、$$e(x)=P(T=1\mid X=x)$$。
 
 ### 7.3.1 S-Learner：单模型
 
-训练一个模型 $\mu (x,t)\approx E[Y\mid X=x,T=t]$，输出 $\hat{\tau}(x)=\mu (x,1)-\mu (x,0)$。
+训练一个模型 $$\mu (x,t)\approx E[Y\mid X=x,T=t]$$，输出 $$\hat{\tau}(x)=\mu (x,1)-\mu (x,0)$$。
 
 - **优点**：只训一个模型，T 与 X 共享信息，样本效率高；在 T 信号强、特征维度低时表现很好（本书代码样例中 S-Learner 归一化 AUUC 0.902）。
-- **缺点**：在树模型里，若 T 对分裂增益的贡献小于 X，T 可能被忽略，导致 $\hat{\tau}\approx 0$；这正是模型选型中的关键问题：「S vs T 不是谁更准，而是 T 信号会不会被高维 X 淹没」。
+- **缺点**：在树模型里，若 T 对分裂增益的贡献小于 X，T 可能被忽略，导致 $$\hat{\tau}\approx 0$$；这正是模型选型中的关键问题：「S vs T 不是谁更准，而是 T 信号会不会被高维 X 淹没」。
 - **适用**：快速基线、RCT、T 效应较强、特征维度不高。
 
 ### 7.3.2 T-Learner：双模型
 
-分别用 $T=1$ 与 $T=0$ 样本训练 $\hat{\mu}_{1}(x)$、$\hat{\mu}_{0}(x)$，输出 $\hat{\tau}(x)=\hat{\mu}_{1}(x)-\hat{\mu}_{0}(x)$。
+分别用 $$T=1$$ 与 $$T=0$$ 样本训练 $$\hat{\mu}_{1}(x)$$、$$\hat{\mu}_{0}(x)$$，输出 $$\hat{\tau}(x)=\hat{\mu}_{1}(x)-\hat{\mu}_{0}(x)$$。
 
 - **优点**：T 不会被 X 淹没；两组响应函数形状差异大时更灵活。
 - **缺点**：样本劈半，估计方差叠加；在 Treatment 极不平衡时少数 treatments 样本训练不足。
@@ -64,10 +64,10 @@ $$
 
 ### 7.3.3 X-Learner：跨组借信息
 
-1. 训练 $\hat{\mu}_{0}, \hat{\mu}_{1}$；
-2. 对处理组造伪标签 $D_i^1=Y_i-\hat{\mu}_{0}(X_i)$，对对照组造 $D_i^0=\hat{\mu}_{1}(X_i)-Y_i$；
-3. 分别训练 $\hat{\tau}_{1}(x)=E[D^1\mid X=x]$、$\hat{\tau}_{0}(x)=E[D^0\mid X=x]$；
-4. 加权融合：$\hat{\tau}(x)=e(x)\hat{\tau}_{0}(x)+(1-e(x))\hat{\tau}_{1}(x)$（可加倾向分权重优化）。
+1. 训练 $$\hat{\mu}_{0}, \hat{\mu}_{1}$$；
+2. 对处理组造伪标签 $$D_i^1=Y_i-\hat{\mu}_{0}(X_i)$$，对对照组造 $$D_i^0=\hat{\mu}_{1}(X_i)-Y_i$$；
+3. 分别训练 $$\hat{\tau}_{1}(x)=E[D^1\mid X=x]$$、$$\hat{\tau}_{0}(x)=E[D^0\mid X=x]$$；
+4. 加权融合：$$\hat{\tau}(x)=e(x)\hat{\tau}_{0}(x)+(1-e(x))\hat{\tau}_{1}(x)$$（可加倾向分权重优化）。
 
 - **优点**：在 5%:95% 极端不平衡时，把多数对照组的反事实信息借给少数处理组，实操中常优于 T-Learner；伪标签可解释、易 debug。
 - **缺点**：两阶段误差传播，需交叉拟合防止用同一数据造标签与训练。
@@ -81,21 +81,21 @@ $$
 \hat\tau=\arg\min_\tau\ \sum_i\Big[(Y_i-\hat m(X_i))-\tau(X_i)(T_i-\hat e(X_i))\Big]^2
 $$
 
-工程上可通过 pseudo outcome $(Y-\hat{m})/(T-\hat{e})$ 以 $(T-\hat{e})^2$ 为样本权重拟合 τ，或直接用正交损失训练。
+工程上可通过 pseudo outcome $$(Y-\hat{m})/(T-\hat{e})$$ 以 $$(T-\hat{e})^2$$ 为样本权重拟合 τ，或直接用正交损失训练。
 
 - **优点**：直接优化残差信号，对 nuisance 误设更稳健，天然与 DML 衔接，便于推断与 CI。
-- **缺点**：$\hat{e}$ 接近 0/1 时权重/分母不稳定，必须倾向截断 + cross-fitting。
+- **缺点**：$$\hat{e}$$ 接近 0/1 时权重/分母不稳定，必须倾向截断 + cross-fitting。
 - **适用**：观测数据、需要统计严谨性、要签字上线的策略。
 
 ## 7.4 Tree-Based Uplift：分裂准则与 Honest 估计
 
-普通决策树分裂目标是「把 Y 分纯」，Uplift Tree 分裂目标是「把处理效应 τ(x) 分得尽可能不均」。对节点按特征 $j$、阈值 $s$ 切成左/右子节点，记 $\tau _L=\bar{Y}_t^L-\bar{Y}_c^L$、$\tau _R=\bar{Y}_t^R-\bar{Y}_c^R$，常见分裂准则包括：
+普通决策树分裂目标是「把 Y 分纯」，Uplift Tree 分裂目标是「把处理效应 τ(x) 分得尽可能不均」。对节点按特征 $$j$$、阈值 $$s$$ 切成左/右子节点，记 $$\tau _L=\bar{Y}_t^L-\bar{Y}_c^L$$、$$\tau _R=\bar{Y}_t^R-\bar{Y}_c^R$$，常见分裂准则包括：
 
-- **欧氏距离平方**：$score = (n_L n_R / n^2)(\tau _L-\tau _R)^2$；
+- **欧氏距离平方**：$$score = (n_L n_R / n^2)(\tau _L-\tau _R)^2$$；
 - **KL 散度 / 卡方散度**：比较子节点处理/对照结果分布差异；
-- **CTS**：直接最大化节点内 $E[Y\mid T=1]-E[Y\mid T=0]$ 的异质性，支持多 Treatment；
+- **CTS**：直接最大化节点内 $$E[Y\mid T=1]-E[Y\mid T=0]$$ 的异质性，支持多 Treatment；
 - **Honest 估计**：一部分样本建树、另一部分样本估计叶节点 τ，避免「同一数据既选分裂又估值」造成 uplift 虚高；
-- **平衡约束**：限制叶节点 $n_t/n_c$ 比例，防止把某一侧样本全部分到单子节点。
+- **平衡约束**：限制叶节点 $$n_t/n_c$$ 比例，防止把某一侧样本全部分到单子节点。
 
 ![图 7-3 Uplift Tree 的异质性分裂](../figures/ch6_8/fig7_3_uplift_tree_split.png)
 
@@ -103,10 +103,10 @@ $$
 
 ## 7.5 深度 CATE：TARNet → CFRNet → DragonNet
 
-- **TARNet**：共享表示层 $\phi (x)$ + 双输出头 $\mu_{0}(\phi (x)), \mu_{1}(\phi (x))$，损失 $L=L_0+L_1$，本质是神经版 T-Learner 但共享底座降低过拟合；
+- **TARNet**：共享表示层 $$\phi (x)$$ + 双输出头 $$\mu_{0}(\phi (x)), \mu_{1}(\phi (x))$$，损失 $$L=L_0+L_1$$，本质是神经版 T-Learner 但共享底座降低过拟合；
 - **CFRNet**：在 TARNet 上增加 **IPM/MMD/Wasserstein 表征平衡惩罚**，让处理组与对照组在表示空间分布接近，减少观测混杂影响；注意**平衡只能改善可观测混杂，不能消除未观测混杂**；
-- **DragonNet**：加入倾向头 $g(x)=P(T=1\mid x)$ 与 targeted regularization，使结果头对倾向模型误设双稳健；工程上需做 ablation 验证每个 head 的真实贡献；
-- **连续剂量/多维处理**：DRNet、VCNet、GCF（Generalized Causal Forest）、CAPE 可估计 $\tau (x,a)$ 或多品类处理向量，是第 11 章多品类交叉弹性的副轨模型。
+- **DragonNet**：加入倾向头 $$g(x)=P(T=1\mid x)$$ 与 targeted regularization，使结果头对倾向模型误设双稳健；工程上需做 ablation 验证每个 head 的真实贡献；
+- **连续剂量/多维处理**：DRNet、VCNet、GCF（Generalized Causal Forest）、CAPE 可估计 $$\tau (x,a)$$ 或多品类处理向量，是第 11 章多品类交叉弹性的副轨模型。
 
 **何时用深度模型**：工业选型顺序非常明确——阶段 1 用 S/T + causalml 建可解释基线；阶段 2 观测数据要签字用 R-Learner 或 DML；阶段 3 百万级样本、高维非线性才考虑深度 CATE；**纯 RCT 下深度表征加成打折，轻量元学习往往更实用**。
 
@@ -141,7 +141,7 @@ def fit_x(X, T, Y, X_eval=None):
     return (1 - p) * tau1.predict(X_eval) + p * tau0.predict(X_eval)
 ```
 
-**读结果**：Response 基线 Top20% 真实增量仅 141.3，Uplift 模型普遍达到 172–182.4，接近 Oracle 上界；归一化 AUUC 在有限样本下可能出现某模型略超真 τ 排序（因真 τ 排序未必最大化**观测样本**经验增益），故脚本对 AUUC 截断到 $[0,1]$，并以 Top-K 真实策略价值作最终业务判据。
+**读结果**：Response 基线 Top20% 真实增量仅 141.3，Uplift 模型普遍达到 172–182.4，接近 Oracle 上界；归一化 AUUC 在有限样本下可能出现某模型略超真 τ 排序（因真 τ 排序未必最大化**观测样本**经验增益），故脚本对 AUUC 截断到 $$[0,1]$$，并以 Top-K 真实策略价值作最终业务判据。
 
 ## 7.7 选型先看 DGP，再看模型
 
@@ -188,7 +188,7 @@ Uplift 模型选型的核心结论是：**没有永远最好的 Uplift Model，�
 
 ## 7.11 本章小结
 
-1. Uplift 估计 $\tau (x)=E[Y(1)-Y(0)\mid x]$，Response 估计「谁会买」，二者目标不同。
+1. Uplift 估计 $$\tau (x)=E[Y(1)-Y(0)\mid x]$$，Response 估计「谁会买」，二者目标不同。
 2. S/T/X/R 是 Meta-Learner 框架；X 治 Treatment 不平衡，R 治正交稳健；Tree 重可解释与交互；Deep 重高维非线性；DML 是估计框架而非单一模型。
 3. 选型先看 DGP 与业务 Policy，再看模型；纯 RCT 下轻量元学习常优于深度模型。
 4. 工业落地必须用候选集 + 统一评估 + 多条件 Gate，且正视动态反馈循环。

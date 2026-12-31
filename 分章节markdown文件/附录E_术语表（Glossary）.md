@@ -17,7 +17,7 @@
 - **OPE / IPS / DR（离线策略评估）**：用日志行为策略评估新 Bandit/RL 策略。
 - **Pacing / PID Pacing**：在线按预算节奏和核销偏差动态调节 λ(t)，配硬熔断。
 - **PIT 特征库**：Point-In-Time 特征存储，保证 `available_time ≤ 决策时刻`，防穿越。
-- **Positivity / Overlap**：$0<e(X)<1$，反事实有支撑，是因果识别必要条件。
+- **Positivity / Overlap**：$$0<e(X)<1$$，反事实有支撑，是因果识别必要条件。
 - **Price Waterfall / Pocket Price / Take-home**：价格瀑布、买家实付价与卖家/供给侧到手价。
 - **Qini / AUUC / PEHE / 校准 MAE**：Uplift 评估与校准指标。
 - **RAG / Function Calling / Agentic Workflow**：检索增强生成、结构化工具调用与多智能体 SOP。
