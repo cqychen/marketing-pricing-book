@@ -50,7 +50,7 @@ $$
 $$
 \max_{x_{u,j}}\ \sum_{u,j}\Delta GMV_{u,j}x_{u,j}
 \quad\text{s.t.}\quad
-\sum_{u,j} E\_cost_{u,j}x_{u,j}\le B,\quad
+\sum_{u,j} E_{\text{cost},u,j}x_{u,j}\le B,\quad
 \sum_j x_{u,j}\le 1,\quad x_{u,j}\in\{0,1\}
 $$
 
@@ -75,7 +75,7 @@ $$
 **固定 λ 后逐用户独立**：
 
 $$
-x_{u,j}^*(\lambda)=\arg\max_j\big(\Delta GMV_{u,j}-\lambda\,E\_cost_{u,j}\big)
+x_{u,j}^*(\lambda)=\arg\max_j\big(\Delta GMV_{u,j}-\lambda\,E_{\text{cost},u,j}\big)
 $$
 
 统一 λ 隐含「一块钱预算对所有用户边际价值相同」，但用户边际 ROI 异质，因此可能产生**对偶间隙**（欠花或超支）；可用分段 λ、贪心+局部搜索或 ILP 修正。
@@ -110,7 +110,7 @@ $$
 
 生产三层结构（图 10-3）：
 - **时间基准轨道**：$target_spend(t)=B\cdot t/T$；
-- **PID 低通滤波**：$gap=(spent-target)/B$，$\lambda (t)=clip(\lambda +KP\cdot gap+KI\cdot ∫gap+KD\cdot \Delta gap, \lambda _{\text{min}}, \lambda _{\text{max}})$，**故意迟钝**以平滑脉冲与核销噪声；
+- **PID 低通滤波**：$gap=(spent-target)/B$，$\lambda (t)=clip(\lambda +KP\cdot gap+KI\cdot \in t gap+KD\cdot \Delta gap, \lambda _{\text{min}}, \lambda _{\text{max}})$，**故意迟钝**以平滑脉冲与核销噪声；
 - **硬熔断**：$spent \le 1.02\times B$，并预留 5–10% 预算缓冲应对核销方差。
 
 ![图 10-3 在线 PID Pacing 三层结构](../figures/ch9_10/fig10_3_pid_pacing.png)

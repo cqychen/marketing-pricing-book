@@ -44,7 +44,7 @@ $$
 
 ## 7.3 Meta-Learner 逐一详解
 
-令 $\mu 0(x)=E[Y(0)\mid X=x]$、$\mu 1(x)=E[Y(1)\mid X=x]$、$e(x)=P(T=1\mid X=x)$。
+令 $\mu_{0}(x)=E[Y(0)\mid X=x]$、$\mu_{1}(x)=E[Y(1)\mid X=x]$、$e(x)=P(T=1\mid X=x)$。
 
 ### 7.3.1 S-Learner：单模型
 
@@ -56,7 +56,7 @@ $$
 
 ### 7.3.2 T-Learner：双模型
 
-分别用 $T=1$ 与 $T=0$ 样本训练 $\hat{\mu}1(x)$、$\hat{\mu}0(x)$，输出 $\hat{\tau}(x)=\hat{\mu}1(x)-\hat{\mu}0(x)$。
+分别用 $T=1$ 与 $T=0$ 样本训练 $\hat{\mu}_{1}(x)$、$\hat{\mu}_{0}(x)$，输出 $\hat{\tau}(x)=\hat{\mu}_{1}(x)-\hat{\mu}_{0}(x)$。
 
 - **优点**：T 不会被 X 淹没；两组响应函数形状差异大时更灵活。
 - **缺点**：样本劈半，估计方差叠加；在 Treatment 极不平衡时少数 treatments 样本训练不足。
@@ -64,10 +64,10 @@ $$
 
 ### 7.3.3 X-Learner：跨组借信息
 
-1. 训练 $\hat{\mu}0, \hat{\mu}1$；
-2. 对处理组造伪标签 $D_i^1=Y_i-\hat{\mu}0(X_i)$，对对照组造 $D_i^0=\hat{\mu}1(X_i)-Y_i$；
-3. 分别训练 $\hat{\tau}1(x)=E[D^1\mid X=x]$、$\hat{\tau}0(x)=E[D^0\mid X=x]$；
-4. 加权融合：$\hat{\tau}(x)=e(x)\hat{\tau}0(x)+(1-e(x))\hat{\tau}1(x)$（可加倾向分权重优化）。
+1. 训练 $\hat{\mu}_{0}, \hat{\mu}_{1}$；
+2. 对处理组造伪标签 $D_i^1=Y_i-\hat{\mu}_{0}(X_i)$，对对照组造 $D_i^0=\hat{\mu}_{1}(X_i)-Y_i$；
+3. 分别训练 $\hat{\tau}_{1}(x)=E[D^1\mid X=x]$、$\hat{\tau}_{0}(x)=E[D^0\mid X=x]$；
+4. 加权融合：$\hat{\tau}(x)=e(x)\hat{\tau}_{0}(x)+(1-e(x))\hat{\tau}_{1}(x)$（可加倾向分权重优化）。
 
 - **优点**：在 5%:95% 极端不平衡时，把多数对照组的反事实信息借给少数处理组，实操中常优于 T-Learner；伪标签可解释、易 debug。
 - **缺点**：两阶段误差传播，需交叉拟合防止用同一数据造标签与训练。
@@ -103,7 +103,7 @@ $$
 
 ## 7.5 深度 CATE：TARNet → CFRNet → DragonNet
 
-- **TARNet**：共享表示层 $\phi (x)$ + 双输出头 $\mu 0(\phi (x)), \mu 1(\phi (x))$，损失 $L=L_0+L_1$，本质是神经版 T-Learner 但共享底座降低过拟合；
+- **TARNet**：共享表示层 $\phi (x)$ + 双输出头 $\mu_{0}(\phi (x)), \mu_{1}(\phi (x))$，损失 $L=L_0+L_1$，本质是神经版 T-Learner 但共享底座降低过拟合；
 - **CFRNet**：在 TARNet 上增加 **IPM/MMD/Wasserstein 表征平衡惩罚**，让处理组与对照组在表示空间分布接近，减少观测混杂影响；注意**平衡只能改善可观测混杂，不能消除未观测混杂**；
 - **DragonNet**：加入倾向头 $g(x)=P(T=1\mid x)$ 与 targeted regularization，使结果头对倾向模型误设双稳健；工程上需做 ablation 验证每个 head 的真实贡献；
 - **连续剂量/多维处理**：DRNet、VCNet、GCF（Generalized Causal Forest）、CAPE 可估计 $\tau (x,a)$ 或多品类处理向量，是第 11 章多品类交叉弹性的副轨模型。
