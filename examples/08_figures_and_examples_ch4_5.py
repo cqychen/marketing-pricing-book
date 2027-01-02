@@ -193,23 +193,29 @@ def fig5_1() -> None:
 def fig5_2() -> None:
     """图5-2：非对称价格与补贴重心随发展阶段迁移。"""
     stage = np.array([1, 2, 3, 4])
-    demand_price = np.array([12, 18, 24, 26])  # 买家侧净价格（可能负=补贴）
-    supply_price = np.array([-6, -2, 2, 8])   # 供给侧净收入/收费（负=补贴）
-    fig, ax = plt.subplots(figsize=(10.2, 5.4))
-    ax.plot(stage, demand_price, "-o", color=BLUE, linewidth=2.6, label="需求侧净价格 P₁（买家支付−买家补贴）")
-    ax.plot(stage, supply_price, "-s", color=ORANGE, linewidth=2.6, label="供给侧净价格 P₂（供给侧收入/激励）")
+    demand_price = np.array([12, 18, 24, 26])  # 买家侧净价（>0=收钱，<0=补贴）
+    supply_price = np.array([-6, -2, 2, 8])    # 供给侧净价（<0=补贴供给）
+    fig, ax = plt.subplots(figsize=(10.6, 5.8))
+    ax.plot(stage, demand_price, "-o", color=BLUE, linewidth=2.6,
+            label="需求侧净价 P₁（买家付给平台 − 买家补贴）")
+    ax.plot(stage, supply_price, "-s", color=ORANGE, linewidth=2.6,
+            label="供给侧净价 P₂（平台向供给收费 − 平台补贴）")
     ax.axhline(0, color=GRAY, linewidth=1.2)
     ax.fill_between(stage, -8, 0, color=RED, alpha=0.07)
-    ax.text(1.03, -6.4, "补贴区（净价<0）", fontsize=9.2, color=RED)
-    ax.text(1, 12.8, "早期：先补供给侧\n解决履约与应答率", ha="center", fontsize=9.4, color=ORANGE)
-    ax.text(3.7, 27.5, "成熟期：需求侧变现\n供给侧逐步收佣", ha="center", fontsize=9.4, color=BLUE)
+    ax.text(1.03, -7.6, "补贴区（净价 < 0：平台倒贴该侧）", fontsize=9.0, color=RED)
+    ax.annotate("早期：P₂<0，先补供给侧\n解决履约与应答率",
+                xy=(1, -6), xytext=(1.45, -4.0),
+                fontsize=9.2, color=ORANGE, ha="left",
+                arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.4))
+    ax.text(3.75, 28.0, "成熟期：双侧净价均 >0\n普惠补贴退出，仅保留结构性补贴",
+            ha="center", fontsize=9.2, color=DARK)
     ax.set_xticks(stage)
     ax.set_xticklabels(["导入期", "成长期", "规模期", "成熟期"])
-    ax.set_ylabel("净价格 / 净激励（元/单，示意）")
+    ax.set_ylabel("净价格（元/单，示意；>0 该侧付费给平台，<0 平台补贴该侧）")
     ax.set_title("图 5-2  非对称定价与补贴重心迁移：从补供给到双侧平衡变现", fontsize=12.6, fontweight="bold", color=DARK, pad=12)
     ax.legend(frameon=False, loc="center right")
     clean(ax)
-    save(fig, "fig5_2_asymmetric_price_evolution.png")
+    save(fig, "fig5_2_asymmetric_price_evolution_v2.png")
 
 
 def fig5_3() -> None:
