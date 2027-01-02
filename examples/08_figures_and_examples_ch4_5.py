@@ -187,7 +187,7 @@ def fig5_1() -> None:
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_title("图 5-1  双边市场的跨边外部性结构", fontsize=13, fontweight="bold", color=DARK, pad=12)
-    save(fig, "fig5_1_two_sided_externalities.png")
+    save(fig, "fig5_1_two_sided_externalities_v2.png")
 
 
 def fig5_2() -> None:
