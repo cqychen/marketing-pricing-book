@@ -155,16 +155,33 @@ def fig5_1() -> None:
     """图5-1：双边市场跨边网络外部性。"""
     fig, ax = plt.subplots(figsize=(10.2, 5.4))
     ax.axis("off")
-    ax.add_patch(plt.Circle((0.22, 0.52), 0.13, facecolor=BLUE, edgecolor="white", linewidth=2, alpha=0.95))
-    ax.add_patch(plt.Circle((0.78, 0.52), 0.13, facecolor=ORANGE, edgecolor="white", linewidth=2, alpha=0.95))
-    ax.add_patch(plt.Circle((0.50, 0.16), 0.10, facecolor=GREEN, edgecolor="white", linewidth=2, alpha=0.95))
-    ax.text(0.22, 0.52, "需求侧\n乘客 / 买家\n规模 m", ha="center", va="center", color="white", fontsize=10.5, fontweight="bold")
-    ax.text(0.78, 0.52, "供给侧\n司机 / 商家\n规模 n", ha="center", va="center", color="white", fontsize=10.5, fontweight="bold")
-    ax.text(0.50, 0.16, "平台\n交易 / 匹配", ha="center", va="center", color="white", fontsize=10, fontweight="bold")
-    ax.annotate("", xy=(0.64, 0.55), xytext=(0.36, 0.55), arrowprops=dict(arrowstyle="<->", color=PURPLE, lw=2.4))
+    left, right, bottom = (0.22, 0.52), (0.78, 0.52), (0.50, 0.16)
+    r_side, r_plat = 0.13, 0.10
+    ax.add_patch(plt.Circle(left, r_side, facecolor=BLUE, edgecolor="white", linewidth=2, alpha=0.95))
+    ax.add_patch(plt.Circle(right, r_side, facecolor=ORANGE, edgecolor="white", linewidth=2, alpha=0.95))
+    ax.add_patch(plt.Circle(bottom, r_plat, facecolor=GREEN, edgecolor="white", linewidth=2, alpha=0.95))
+    ax.text(*left, "需求侧\n乘客 / 买家\n规模 m", ha="center", va="center", color="white", fontsize=10.5, fontweight="bold")
+    ax.text(*right, "供给侧\n司机 / 商家\n规模 n", ha="center", va="center", color="white", fontsize=10.5, fontweight="bold")
+    ax.text(*bottom, "平台\n交易 / 匹配", ha="center", va="center", color="white", fontsize=10, fontweight="bold")
+
+    def edge_point(a, b, r):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        norm = np.hypot(dx, dy)
+        return (a[0] + r * dx / norm, a[1] + r * dy / norm)
+
+    p_left_right = edge_point(left, right, r_side)
+    p_right_left = edge_point(right, left, r_side)
+    ax.annotate("", xy=p_right_left, xytext=p_left_right,
+                arrowprops=dict(arrowstyle="<->", color=PURPLE, lw=2.4))
     ax.text(0.50, 0.60, "跨边网络效应 α_B, α_S", ha="center", fontsize=10, color=PURPLE)
-    ax.annotate("", xy=(0.33, 0.28), xytext=(0.28, 0.39), arrowprops=dict(arrowstyle="->", color=BLUE, lw=2))
-    ax.annotate("", xy=(0.72, 0.28), xytext=(0.67, 0.39), arrowprops=dict(arrowstyle="->", color=ORANGE, lw=2))
+
+    for side, color in [(left, BLUE), (right, ORANGE)]:
+        start = edge_point(side, bottom, r_side)
+        end = edge_point(bottom, side, r_plat)
+        ax.annotate("", xy=end, xytext=start,
+                    arrowprops=dict(arrowstyle="->", color=color, lw=2.2,
+                                    shrinkA=1, shrinkB=1))
+
     ax.text(0.50, 0.86, "u_B = α_B·n − P₁      u_S = α_S·m − P₂", ha="center", fontsize=11.5, color=DARK)
     ax.text(0.50, 0.79, "一侧规模提高另一侧效用；价格结构改变交易量 ⇒ 双边市场", ha="center", fontsize=9.6, color=GRAY)
     ax.set_xlim(0, 1)
